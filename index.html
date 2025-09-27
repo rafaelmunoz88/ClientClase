@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Formulario de Predicción</title>
+  <script defer>
+    async function handleSubmit(event) {
+      event.preventDefault();
+
+      // Obtener datos del formulario
+      const formData = new FormData(event.target);
+      const data = Object.fromEntries(formData.entries());
+
+      // Convertir a tipos adecuados
+      data.pregnancles = parseInt(data.pregnancles);
+      data.glucose = parseInt(data.glucose);
+      data.bloodpressure = parseInt(data.bloodpressure);
+      data.skinthickness = parseInt(data.skinthickness);
+      data.insulin = parseInt(data.insulin);
+      data.bmi = parseFloat(data.bmi);
+      data.diabetespedugreefunction = parseFloat(data.diabetespedugreefunction);
+      data.age = parseInt(data.age);
+
+      try {
+        const response = await fetch("https://aiclase-pbay.onrender.com/predict", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (!response.ok) {
+          throw new Error("Error en la petición");
+        }
+
+        const result = await response.json();
+        document.getElementById("resultado").innerText =
+          "Predicción: " + result.prediction;
+      } catch (error) {
+        document.getElementById("resultado").innerText =
+          "Error: " + error.message;
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    form {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      max-width: 400px;
+      width: 100%;
+    }
+    h2 {
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 0.8rem;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 0.6rem;
+      margin-top: 0.3rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      margin-top: 1.2rem;
+      width: 100%;
+      padding: 0.8rem;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1e40af;
+    }
+    #resultado {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <form onsubmit="handleSubmit(event)">
+    <h2>Predicción de Diabetes</h2>
+    
+    <label>Nombre:</label>
+    <input type="text" name="first_name" required>
+    
+    <label>Apellido:</label>
+    <input type="text" name="last_name" required>
+    
+    <label>Número de Identificación:</label>
+    <input type="text" name="identification_number" required>
+    
+    <label>Embarazos (pregnancles):</label>
+    <input type="number" name="pregnancles" required>
+    
+    <label>Glucosa:</label>
+    <input type="number" name="glucose" required>
+    
+    <label>Presión sanguínea:</label>
+    <input type="number" name="bloodpressure" required>
+    
+    <label>Espesor de piel (skinthickness):</label>
+    <input type="number" name="skinthickness" required>
+    
+    <label>Insulina:</label>
+    <input type="number" name="insulin" required>
+    
+    <label>Índice de Masa Corporal (BMI):</label>
+    <input type="number" step="0.1" name="bmi" required>
+    
+    <label>Función de Pedigrí de Diabetes:</label>
+    <input type="number" step="0.001" name="diabetespedugreefunction" required>
+    
+    <label>Edad:</label>
+    <input type="number" name="age" required>
+    
+    <button type="submit">Predicción</button>
+    <div id="resultado"></div>
+  </form>
+</body>
+</html>
